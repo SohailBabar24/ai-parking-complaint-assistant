@@ -1,0 +1,72 @@
+{
+  "about": "Settings of the five Make.com modules, read from the live scenario on 28 December 2026. Connections and account details are removed. This is a readable record, not a blueprint export that can be imported.",
+  "scenario": "AI Parking Complaint Assistant",
+  "switched_on": false,
+  "modules": [
+    {
+      "step": 1,
+      "id": 1,
+      "module": "google-email:triggerWatchNewEmails",
+      "settings": {
+        "folder": "INBOX",
+        "criteria": "is:unread",
+        "limit": 1,
+        "markSeen": false
+      }
+    },
+    {
+      "step": 2,
+      "id": 5,
+      "module": "openai-gpt-3:CreateCompletion",
+      "purpose": "classify",
+      "settings": {
+        "model": "gpt-6-luna",
+        "max_tokens": "2048",
+        "top_p": "1",
+        "response_format": "text",
+        "reasoning_effort": "low",
+        "temperature": "0",
+        "prompt_file": "prompt-1-classify.md"
+      }
+    },
+    {
+      "step": 3,
+      "id": 2,
+      "module": "supabase:searchRows",
+      "settings": {
+        "table": "knowledge_chunks",
+        "limit": "1",
+        "filter": {
+          "column": "English_keywords_danish_keywords",
+          "operator": "contains (case insensitive)",
+          "value": "{{5.result}}"
+        }
+      }
+    },
+    {
+      "step": 4,
+      "id": 3,
+      "module": "openai-gpt-3:CreateCompletion",
+      "purpose": "write the reply",
+      "settings": {
+        "model": "gpt-6-luna",
+        "max_tokens": "2048",
+        "top_p": "1",
+        "response_format": "text",
+        "reasoning_effort": "low",
+        "temperature": "1",
+        "prompt_file": "prompt-2-reply.md"
+      }
+    },
+    {
+      "step": 5,
+      "id": 4,
+      "module": "google-email:createADraft",
+      "settings": {
+        "to": "{{1.fromEmail}}",
+        "subject": "Re:{{1.headers.Subject}}",
+        "text": "{{3.result}}"
+      }
+    }
+  ]
+}
